@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Request Blood{% endblock %}
+
+{% block content %}
+<div class="form-box">
+    <h2>Emergency Blood Request</h2>
+    <form method="POST">
+        <label>Patient Name:</label>
+        <input type="text" name="patient_name" value="{{ form.patient_name }}" required>
+
+        <label>Required Blood Group:</label>
+        <select name="blood_group" required>
+            {% for grp in blood_groups %}
+                <option value="{{ grp }}" {% if form.blood_group == grp %}selected{% endif %}>{{ grp }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Units Required:</label>
+        <input type="number" name="units" min="1" max="10" value="{{ form.units }}" required>
+
+        <label>Hospital Name & Address:</label>
+        <input type="text" name="hospital" value="{{ form.hospital }}" required>
+
+        <label>Contact Number (10 digits):</label>
+        <input type="text" name="contact" pattern="[0-9]{10}" maxlength="10" placeholder="e.g. 9876543210" value="{{ form.contact }}" required>
+
+        <label>Urgency Level:</label>
+        <select name="urgency">
+            <option value="Immediate (Within 2 Hours)" {% if form.urgency == 'Immediate (Within 2 Hours)' %}selected{% endif %}>Immediate (Within 2 Hours)</option>
+            <option value="Today" {% if form.urgency == 'Today' %}selected{% endif %}>Today</option>
+            <option value="Within 2-3 Days" {% if form.urgency == 'Within 2-3 Days' %}selected{% endif %}>Within 2-3 Days</option>
+        </select>
+
+        <button type="submit" class="btn-primary">Submit Request</button>
+    </form>
+</div>
+{% endblock %}

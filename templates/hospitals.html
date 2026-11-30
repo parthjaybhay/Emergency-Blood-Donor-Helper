@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Local Hospitals & Blood Banks{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card { background: #fafafa; padding: 18px; margin-bottom: 15px; border-left: 5px solid #c0392b; border-radius: 5px; border-top: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee; }
+    .card h3 { margin-top: 0; color: #c0392b; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Local Hospitals & Blood Banks Directory</h2>
+    {% for h in hospitals %}
+    <div class="card">
+        <h3>{{ h.name }}</h3>
+        <p><b>Address:</b> {{ h.address }}</p>
+        <p><b>Emergency Phone:</b> {{ h.phone }}</p>
+        <p><b>Operating Hours:</b> {{ h.hours }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

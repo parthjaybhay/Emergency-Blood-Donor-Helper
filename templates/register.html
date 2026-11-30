@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Register as a Donor{% endblock %}
+
+{% block extra_css %}
+<style>
+    .notice-box { background-color: #fff3cd; border: 1px solid #f0ad4e; padding: 15px; border-radius: 6px; margin-bottom: 18px; }
+    .go-donate-btn { display: inline-block; margin-top: 10px; padding: 9px 14px; background-color: #2980b9; color: white; text-decoration: none; border-radius: 4px; font-weight: bold; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-box">
+    <h2>Donor Registration Form</h2>
+
+    {% if existing_donor %}
+    <div class="notice-box">
+        <b>Already Registered!</b>
+        <p style="margin: 6px 0;">
+            <b>{{ existing_donor['name'] }}</b> ({{ existing_donor['blood_group'] }}) with phone <b>{{ existing_donor['phone'] }}</b> is already in our donor records.
+        </p>
+        <a href="{{ url_for('log_donation', donor_id=existing_donor['id']) }}" class="go-donate-btn">
+            Go to Donation Page
+        </a>
+    </div>
+    {% endif %}
+
+    <form method="POST">
+        <label>Full Name:</label>
+        <input type="text" name="name" value="{{ form.name }}" required>
+
+        <label>Age (18 - 65):</label>
+        <input type="number" name="age" min="18" max="65" value="{{ form.age }}" required>
+
+        <label>Blood Group:</label>
+        <select name="blood_group" required>
+            {% for grp in blood_groups %}
+                <option value="{{ grp }}" {% if form.blood_group == grp %}selected{% endif %}>{{ grp }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Phone Number (10 digits):</label>
+        <input type="text" name="phone" pattern="[0-9]{10}" maxlength="10" placeholder="e.g. 9876543210" value="{{ form.phone }}" required>
+
+        <label>City / Area:</label>
+        <input type="text" name="city" value="{{ form.city }}" required>
+
+        <button type="submit" class="btn-primary">Register Now</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Database Records{% endblock %}
+
+{% block extra_css %}
+<style>
+    .filter-bar { margin-bottom: 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .filter-bar select { width: auto; margin: 0; }
+    .filter-btn { background-color: #34495e; color: white; border: none; padding: 9px 15px; border-radius: 4px; cursor: pointer; }
+    .del-btn { background-color: #27ae60; color: white; border: none; padding: 6px 10px; cursor: pointer; border-radius: 4px; }
+    .remove-btn { background-color: #c0392b; color: white; border: none; padding: 6px 10px; cursor: pointer; border-radius: 4px; }
+    .donate-link { display: inline-block; background-color: #2980b9; color: white; text-decoration: none; padding: 6px 10px; border-radius: 4px; font-size: 13px; }
+    .badge-ok { background-color: #d4edda; color: #155724; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; }
+    .badge-wait { background-color: #fff3cd; color: #856404; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; }
+    .badge-fulfilled { background-color: #d1ecf1; color: #0c5460; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <form method="GET" action="{{ url_for('view_data') }}" class="filter-bar">
+        <label><b>Filter by Blood Group:</b></label>
+        <select name="blood_group">
+            <option value="ALL" {% if selected_group == 'ALL' %}selected{% endif %}>All Blood Groups</option>
+            {% for grp in blood_groups %}
+                <option value="{{ grp }}" {% if selected_group == grp %}selected{% endif %}>{{ grp }}</option>
+            {% endfor %}
+        </select>
+        <label><b>Donor City:</b></label>
+        <input type="text" name="city" value="{{ search_city }}" placeholder="e.g. Pune" style="width: auto; margin: 0;">
+        <button type="submit" class="filter-btn">Filter</button>
+        <a href="{{ url_for('view_data') }}" style="font-size: 14px;">Clear</a>
+    </form>
+
+    <h2>Emergency Blood Requests</h2>
+    <div class="table-wrapper">
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Patient Name</th>
+                <th>Blood Group</th>
+                <th>Units</th>
+                <th>Hospital</th>
+                <th>Contact</th>
+                <th>Urgency</th>
+                <th>Requested On</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+            {% for req in requests %}
+            <tr>
+                <td>{{ req['id'] }}</td>
+                <td>{{ req['patient_name'] }}</td>
+                <td><b>{{ req['blood_group'] }}</b></td>
+                <td>{{ req['units'] }}</td>
+                <td>{{ req['hospital'] }}</td>
+                {# Full number only for admin; everyone else sees a masked number #}
+                <td>{% if session.get('is_admin') %}{{ req['contact'] }}{% else %}{{ req['contact'] | mask_phone }}{% endif %}</td>
+                <td style="color: #c0392b; font-weight: bold;">{{ req['urgency'] }}</td>
+                <td>{{ req['created_on'] or '—' }}</td>
+                <td>
+                    {% if req['status'] == 'Fulfilled' %}
+                        <span class="badge-fulfilled">Fulfilled</span>
+                    {% else %}
+                        <span style="color: #d35400; font-weight: bold;">Pending</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {# Only the admin can mark a request as fulfilled #}
+                    {% if req['status'] == 'Pending' and session.get('is_admin') %}
+                        <form method="POST" action="{{ url_for('fulfill_request', req_id=req['id']) }}" style="display:inline;" onsubmit="return confirm('Mark this request as fulfilled and deduct stock?');">
+                            <button type="submit" class="del-btn">Mark Fulfilled</button>
+                        </form>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <h2>Registered Donors & Eligibility</h2>
+    <div class="table-wrapper">
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Donor Name</th>
+                <th>Age</th>
+                <th>Blood Group</th>
+                <th>Phone</th>
+                <th>City</th>
+                <th>Last Donated</th>
+                <th>Eligibility</th>
+                <th>Available Units</th>
+                <th>Total Donated</th>
+                <th>Action</th>
+            </tr>
+            {% for donor in donors %}
+            <tr>
+                <td>{{ donor['id'] }}</td>
+                <td>{{ donor['name'] }}</td>
+                <td>{{ donor['age'] }}</td>
+                <td><b>{{ donor['blood_group'] }}</b></td>
+                <td>{% if session.get('is_admin') %}{{ donor['phone'] }}{% else %}{{ donor['phone'] | mask_phone }}{% endif %}</td>
+                <td>{{ donor['city'] }}</td>
+                <td>{{ donor['last_donated'] }}</td>
+                <td>
+                    {% if donor['is_eligible'] %}
+                        <span class="badge-ok">Eligible</span>
+                    {% else %}
+                        <span class="badge-wait">Wait {{ donor['days_left'] }}d</span>
+                    {% endif %}
+                </td>
+                <td><b>{{ donor['units_available'] or 0 }} unit(s)</b></td>
+                <td>{{ donor['total_units'] or 0 }} unit(s)</td>
+                <td>
+                    {% if donor['is_eligible'] %}
+                        <a href="{{ url_for('log_donation', donor_id=donor['id']) }}" class="donate-link">Log Donation</a>
+                    {% endif %}
+                    {% if session.get('is_admin') %}
+                        <form method="POST" action="{{ url_for('delete_donor', donor_id=donor.id) }}" style="display:inline;" data-name="{{ donor.name }}" onsubmit="return confirm('Delete ' + this.dataset.name + ' from donors?');">
+                            <button type="submit" class="remove-btn">Delete</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <h2>Donation & Stock Audit Logs</h2>
+    <div class="table-wrapper">
+        <table>
+            <tr>
+                <th>Log ID</th>
+                <th>Donor Name</th>
+                <th>Blood Group</th>
+                <th>Units</th>
+                <th>Action Type</th>
+                <th>Date</th>
+            </tr>
+            {% for log in donations %}
+            <tr>
+                <td>{{ log['id'] }}</td>
+                <td>{{ log['name'] }}</td>
+                <td><b>{{ log['blood_group'] }}</b></td>
+                <td><b>{{ log['units'] }} unit(s)</b></td>
+                <td>{{ log['action_type'] }}</td>
+                <td>{{ log['donated_on'] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endblock %}

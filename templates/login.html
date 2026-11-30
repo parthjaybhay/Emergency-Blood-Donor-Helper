@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Admin Login{% endblock %}
+
+{% block content %}
+<div class="form-box">
+    <h2>Admin Login</h2>
+    <p style="font-size: 13px; color: #666;">Default demo login: <b>admin</b> / <b>admin123</b></p>
+    <form method="POST">
+        <label>Username:</label>
+        <input type="text" name="username" required>
+
+        <label>Password:</label>
+        <input type="password" name="password" required>
+
+        <button type="submit" class="btn-primary">Login</button>
+    </form>
+</div>
+{% endblock %}

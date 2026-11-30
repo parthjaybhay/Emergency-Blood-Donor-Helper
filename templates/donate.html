@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Log Blood Donation{% endblock %}
+
+{% block content %}
+<div class="form-box">
+    <h2>Log Blood Donation</h2>
+    <p><b>Donor:</b> {{ donor['name'] }} ({{ donor['blood_group'] }})</p>
+    <p><b>City:</b> {{ donor['city'] }}</p>
+    <p><b>Last Donated:</b> {{ donor['last_donated'] }}</p>
+
+    {% if not eligible %}
+        <div class="flash-msg flash-error">
+            Cooldown Active: This donor must wait {{ days_left }} more day(s) before donating again (90-day safety rule).
+        </div>
+    {% else %}
+        <form method="POST">
+            <label>Units Donated:</label>
+            <input type="number" name="units" min="1" max="5" value="1" required>
+
+            <label>Donation Date:</label>
+            <input type="date" name="donated_on" value="{{ today_str }}" required>
+
+            <button type="submit" class="btn-blue">Save Donation</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

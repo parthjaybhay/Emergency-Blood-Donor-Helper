@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Donate / Manage Donor Units{% endblock %}
+
+{% block extra_css %}
+<style>
+    .small-note { font-size: 13px; color: #555; margin-top: -8px; margin-bottom: 12px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-box">
+    <h2>Manage Donor Blood Units</h2>
+
+    <form method="POST">
+        <label>Action Type:</label>
+        <select name="mode" required>
+            <option value="add">Add Donated Units to Donor</option>
+            {# The remove option is only shown to a logged-in admin #}
+            {% if session.get('is_admin') %}
+                <option value="remove">Remove Units from Donor (Admin Only)</option>
+            {% endif %}
+        </select>
+
+        <label>Blood Group:</label>
+        <select name="blood_group" id="bloodGroupSelect" onchange="filterDonorsByGroup()" required>
+            <option value="">-- Select Blood Group --</option>
+            {% for grp in blood_groups %}
+                <option value="{{ grp }}" {% if selected_group == grp %}selected{% endif %}>{{ grp }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Select Registered Donor:</label>
+        <select name="donor_id" id="donorSelect">
+            <option value="">-- Choose Donor --</option>
+            {% for d in donors %}
+                <option value="{{ d['id'] }}" data-group="{{ d['blood_group'] }}">
+                    {{ d['name'] }} ({{ d['blood_group'] }}) - Available: {{ d['units_available'] or 0 }} unit(s){% if not d['is_eligible'] %} - Wait {{ d['days_left'] }}d to donate{% endif %}
+                </option>
+            {% endfor %}
+        </select>
+
+        <p class="small-note">Or enter registered Phone / Name below if not picking from the dropdown:</p>
+
+        <label>Registered Phone Number:</label>
+        <input type="text" name="lookup_phone" placeholder="Optional if selected above">
+
+        <label>Registered Name:</label>
+        <input type="text" name="lookup_name" placeholder="Optional if selected above">
+
+        <label>Units:</label>
+        <input type="number" name="units" min="1" max="5" value="1" required>
+
+        <label>Date:</label>
+        <input type="date" name="donated_on" value="{{ today_str }}" required>
+
+        <button type="submit" class="btn-blue">Update Donor Units</button>
+    </form>
+</div>
+
+<script>
+    // Automatically hides donors whose blood group doesn't match the selected blood group
+    function filterDonorsByGroup() {
+        var selectedGroup = document.getElementById("bloodGroupSelect").value;
+        var donorSelect = document.getElementById("donorSelect");
+        var options = donorSelect.options;
+
+        donorSelect.value = "";
+        for (var i = 1; i < options.length; i++) {
+            var donorGroup = options[i].getAttribute("data-group");
+            if (selectedGroup === "" || donorGroup === selectedGroup) {
+                options[i].style.display = "block";
+            } else {
+                options[i].style.display = "none";
+            }
+        }
+    }
+</script>
+{% endblock %}
